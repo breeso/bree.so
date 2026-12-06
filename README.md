@@ -24,3 +24,5 @@ The build reads the docs from `../bree` and `../bree-go` when they are checked o
 ## License
 
 MIT, like Bree.
+
+The display font in `src/fonts/`, Geist Pixel Square, is under the SIL Open Font License: see `src/fonts/geist-pixel-OFL.txt`.

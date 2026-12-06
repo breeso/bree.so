@@ -10,27 +10,29 @@
 <meta property="og:description" content="{{description}}">
 <meta property="og:url" content="{{url}}">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0E4B43">
+<meta name="theme-color" content="{{themeColor}}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{preloadFont}}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script src="/site.js" defer></script>
 </head>
 <body class="{{bodyClass}}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site">
-  <a class="wordmark" href="/" aria-label="Bree, home">Bree</a>
-  <nav aria-label="Site">
-    <a href="/docs/getting-started/">Getting started</a>
-    <a href="/docs/">Docs</a>
-    <a href="/docs/go/getting-started/">Go</a>
-    <a href="https://github.com/breeso/bree">GitHub</a>
-  </nav>
-</header>
+{{header}}
 {{body}}
 <footer class="site">
-  <p>Bree is open source under the MIT license. Source on GitHub: <a href="https://github.com/breeso/bree">breeso/bree</a> and <a href="https://github.com/breeso/bree-go">breeso/bree-go</a>.</p>
-  <p><a href="https://github.com/breeso/bree/issues">Report a problem</a> · <a href="https://github.com/breeso/bree/blob/main/SECURITY.md">Security</a></p>
+  <div class="nav-inner footer-inner">
+    <a class="wordmark brand-lockup" href="{{brandHref}}" aria-label="Bree, home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 32">
+  <g fill="currentColor" fill-rule="evenodd">
+    <path d="M4 3h15l7 7-6 6h-9l5-5h2l-2-2H9v4l-6 6V4z M4 22l6-6h11l7 7-7 7H3v-6z M10 25h8l3-3-3-2h-4z"/>
+    <path transform="translate(31 4.5)" d="M0 6h5.1v2.6L7.8 6h6.7l-3.3 5H8l-2.7 2.7v11.6H0z"/>
+    <path transform="translate(45 4.5)" d="M10.1 5.6c6.1 0 9.6 4.1 9.6 10.5v1.2H5.5c.4 2.9 2.2 4.3 5.1 4.3 2 0 3.5-.7 4.9-2.2l3.4 2.8c-2 2.4-4.6 3.6-8.3 3.6C4.1 25.8 0 21.7 0 15.7 0 9.9 4.1 5.6 10.1 5.6z M5.5 13.7h8.7c-.3-2.3-1.7-3.8-4.2-3.8-2.3 0-4 1.3-4.5 3.8z"/>
+    <path transform="translate(66.5 4.5)" d="M10.1 5.6c6.1 0 9.6 4.1 9.6 10.5v1.2H5.5c.4 2.9 2.2 4.3 5.1 4.3 2 0 3.5-.7 4.9-2.2l3.4 2.8c-2 2.4-4.6 3.6-8.3 3.6C4.1 25.8 0 21.7 0 15.7 0 9.9 4.1 5.6 10.1 5.6z M5.5 13.7h8.7c-.3-2.3-1.7-3.8-4.2-3.8-2.3 0-4 1.3-4.5 3.8z"/>
+  </g>
+</svg></a>
+    <p>Open source under the <a href="https://github.com/breeso/bree/blob/main/LICENSE">MIT license</a>.</p>
+    <nav aria-label="Project links"><a href="https://github.com/breeso/bree">Rust source</a><a href="https://github.com/breeso/bree-go">Go source</a><a href="https://github.com/breeso/bree/issues">Issues</a><a href="https://github.com/breeso/bree/blob/main/SECURITY.md">Security</a></nav>
+  </div>
 </footer>
 </body>
 </html>
