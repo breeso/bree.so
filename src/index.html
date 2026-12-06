@@ -1,119 +1,183 @@
-<main id="main">
-  <section class="hero">
-    <div class="hero-text">
-      <h1>Business rules that fail the build when they are wrong</h1>
-      <p class="lede">Write each rule in Luau, with its input and output types, and its tests in a file beside it. Bree type checks the rules and runs the tests while your Rust or Go application compiles, then evaluates them inside your process.</p>
-      <p class="actions">
-        <a class="button primary" href="/docs/getting-started/">Get started</a>
-        <a class="button" href="https://github.com/breeso/bree">Source on GitHub</a>
-      </p>
+<main id="main" class="manual">
+  <section id="signal-hero" class="signal-hero" aria-labelledby="intro-title" data-paused="false">
+    <div class="signal-scene" aria-hidden="true">
+      <img data-signal-portrait src="/images/portrait.webp" alt="" width="1672" height="941" fetchpriority="high">
+      <canvas data-signal-canvas></canvas>
     </div>
+    <div class="signal-shade" aria-hidden="true"></div>
+    <div class="signal-guides" aria-hidden="true"></div>
+    {{header}}
 
-    <figure class="demo" data-state="ok">
-      <div class="pane file">
-        <p class="pane-title">rules/free_shipping.luau</p>
-        {{rule}}
-      </div>
-      <div class="pane terminal">
-        <p class="pane-title">cargo build</p>
-        <div class="output" aria-live="polite">
-<pre class="ok-output"><span class="dim">   Compiling shop v0.1.0 (/work/shop)</span>
-<span class="good">    Finished</span> `dev` profile [unoptimized + debuginfo] target(s) in 1.99s</pre>
-<pre class="broken-output" hidden><span class="dim">   Compiling shop v0.1.0 (/work/shop)</span>
-<span class="bad">error</span>: rules/free_shipping.test.luau:5: test "US orders ship free from $50" failed
-           expected { free = true }
-                got { free = false }
- <span class="dim">--&gt;</span> src/main.rs:2:5
-  <span class="dim">|</span>
-<span class="dim">2 |</span>     bree::rules!("rules");
-  <span class="dim">|</span>     <span class="bad">^^^^^^^^^^^^^^^^^^^^^</span>
-
-<span class="bad">error</span>: could not compile `shop` (bin "shop") due to 1 previous error</pre>
+    <div class="signal-shell signal-body">
+      <div class="signal-intro">
+        <a class="signal-license" href="https://github.com/breeso/bree/blob/main/LICENSE"><span>MIT</span> Open-source rule engine</a>
+        <h1 id="intro-title">Business rules,<br>checked at<br><span>build time.</span></h1>
+        <p>Write a rule and its tests in Luau. Check them with <code>cargo build</code> or <code>go generate</code>. Run the rule inside your application.</p>
+        <div class="signal-cta">
+          <a class="signal-start" href="/docs/getting-started/">Get started</a>
+          <a class="signal-example" href="#playground">See a rule fail</a>
         </div>
-        <button type="button" class="flip-button" aria-pressed="false">Change <code>&gt;=</code> to <code>&gt;</code></button>
       </div>
-      <figcaption>The rule <code>bree init</code> writes. Changing one character keeps the types valid, but a test fails, so the build does too.</figcaption>
-    </figure>
+    </div>
+    <button type="button" class="signal-pause" aria-label="Pause animation" title="Pause animation" data-signal-pause hidden><span aria-hidden="true"></span></button>
   </section>
 
-  <section class="feature">
-    <div class="copy">
-      <h2>Tests sit next to the rule</h2>
-      <p>A rule that type checks can still be wrong. Its tests use <code>test</code> and <code>expect</code>, are type checked like the rule, and run on <code>bree check</code>, on every <code>cargo build</code> or <code>go generate</code>, and every time an application loads the rules.</p>
-      <p><a href="/docs/testing/">Writing tests</a></p>
+  <div class="story">
+    <section id="playground" class="story-shell story-section story-proof" aria-labelledby="shipping-title">
+      <div class="proof-lead">
+        <div class="story-intro">
+          <h2 id="shipping-title">The $50 test.</h2>
+          <p>US orders ship free at $50. Change <code>&gt;=</code> to <code>&gt;</code> and an order right at the threshold starts paying for shipping. The types still pass. The test catches it.</p>
+        </div>
+        <div role="group" class="receipt-feature" data-receipt data-state="passed" aria-labelledby="receipt-caption">
+          <div class="receipt-photo" aria-hidden="true"><img src="/images/parcel.webp" width="1040" height="1040" alt="" loading="lazy" decoding="async"></div>
+          <div class="receipt-label">
+            <div id="receipt-caption" class="receipt-caption">Shipping decision</div>
+            <div class="receipt-fields">
+              <dl>
+                <div><dt>Order total</dt><dd>$50.00</dd></div>
+                <div><dt>Destination</dt><dd><abbr title="United States">US</abbr></dd></div>
+              </dl>
+              <output class="receipt-verdict" data-receipt-result aria-live="polite" aria-atomic="true">Free shipping</output>
+            </div>
+            <div class="receipt-rule">
+              <code>total <b data-receipt-operator>&gt;=</b> 5000¢</code>
+              <button type="button" data-receipt-toggle hidden>Try &gt; instead</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="diff-demo" data-diff-demo data-state="passed" role="group" aria-label="Example shipping rule edit and check result">
+  <div class="diff-source">
+    <div class="diff-header">
+      <span class="diff-filename">rules/free_shipping.luau</span>
+      <span class="diff-label" data-diff-state="failed" hidden>Example edit</span>
+      <span class="diff-label" data-diff-state="passed">Original rule</span>
     </div>
-    <div class="pane file">
-      <p class="pane-title">rules/free_shipping.test.luau</p>
-      {{test}}
+    <div class="diff-lines">
+      <div class="diff-line diff-context"><span class="diff-number">{{thresholdNo}}</span><span class="diff-sign"></span><code>{{thresholdLine}}</code></div>
+      <div class="diff-gap" aria-label="Intervening lines omitted">⋮</div>
+      <div class="diff-line diff-removed" data-diff-state="failed" hidden><span class="diff-number">{{returnNo}}</span><span class="diff-sign">−</span><code>{{returnBefore}}<mark class="diff-operator">&gt;=</mark>{{returnAfter}}</code></div>
+      <div class="diff-line diff-added" data-diff-state="failed" hidden><span class="diff-number">{{returnNo}}</span><span class="diff-sign">+</span><code>{{returnBefore}}<mark class="diff-operator">&gt;</mark>{{returnAfter}}</code></div>
+      <div class="diff-line diff-context" data-diff-state="passed"><span class="diff-number">{{returnNo}}</span><span class="diff-sign"></span><code>{{returnBefore}}<mark class="diff-operator">&gt;=</mark>{{returnAfter}}</code></div>
     </div>
-  </section>
+    <div class="diff-controls">
+      <button class="diff-toggle" type="button" data-diff-toggle hidden>Apply change</button>
+    </div>
+  </div>
+  <div class="diff-result">
+    <div class="diff-header">
+      <code class="diff-command">$ bree check</code>
+      <span class="diff-status" data-diff-state="failed" hidden>Failed</span>
+      <span class="diff-status" data-diff-state="passed">Passed</span>
+    </div>
+    <div class="diff-output" aria-live="polite" aria-atomic="true">
+      <div data-diff-state="failed" hidden>
+        <pre class="diff-diagnostic"><code>rules/free_shipping.test.luau:{{failLine}}: test "{{failName}}" failed
+    expected { free = true }
+         got { free = false }</code></pre>
+        <p class="diff-summary">1 rule: {{passedWhenBroken}} tests passed, 1 failed</p>
+      </div>
+      <div data-diff-state="passed">
+        <pre class="diff-diagnostic"><code>ok   free_shipping  {{testCount}} tests passed</code></pre>
+        <p class="diff-summary">1 rule, {{testCount}} tests passed</p>
+      </div>
+    </div>
+  </div>
+</div>
 
-  <section class="feature">
-    <div class="copy">
-      <h2>Your code gets types from the rule</h2>
-      <p>In Rust, <code>bree::rules!</code> generates structs and enums from each rule's <code>Input</code> and <code>Output</code>. In Go, <code>go generate</code> runs <code>bree-gen</code>, which does the same. Rename a field in the rule, and code that still uses the old name stops compiling.</p>
-      <p><a href="/docs/rust/">Rust</a> · <a href="/docs/go/getting-started/">Go</a> · <a href="/docs/guarantees/">What each check guarantees</a></p>
-    </div>
-    <div class="tabs" data-tabs>
-      <div role="tablist" aria-label="Language">
-        <button role="tab" id="tab-rust" aria-controls="panel-rust" aria-selected="true">Rust</button>
-        <button role="tab" id="tab-go" aria-controls="panel-go" aria-selected="false" tabindex="-1">Go</button>
-      </div>
-      <div class="pane file" role="tabpanel" id="panel-rust" aria-labelledby="tab-rust">
-        <p class="pane-title">src/main.rs</p>
-        {{rust}}
-      </div>
-      <div class="pane file" role="tabpanel" id="panel-go" aria-labelledby="tab-go" hidden>
-        <p class="pane-title">main.go</p>
-        {{go}}
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="feature">
-    <div class="copy">
-      <h2>Decisions run in your process</h2>
-      <ul class="facts">
-        <li>Rust links the engine as a crate, and Go links the same engine through cgo. There is no server to run.</li>
-        <li>About 0.14 ms per decision, measured at the median.</li>
-        <li>Each call gets a fresh sandbox with no files, network, clock or randomness, and step, memory and time limits.</li>
-        <li>Input and output are checked against the rule's types on every call. <code>invalid(field, message)</code> rejects input the business does not allow.</li>
-        <li>Every decision carries a digest of the exact source that made it, so you can find the code behind any logged decision.</li>
+    <section id="source" class="story-shell story-section story-split" aria-labelledby="source-heading">
+      <header class="story-intro">
+        <h2 id="source-heading">One rule. <br>Two languages.</h2>
+        <p>Define the input, output and tests in Luau. Bree generates the types your Rust or Go application uses to call the rule. Rename a field and the compiler points to each caller that needs to change.</p>
+        <a class="story-link" href="/docs/guarantees/">What the checks guarantee</a>
+      </header>
+      <div class="story-editor" data-tabs>
+        <div class="story-tabs" role="tablist" aria-label="Shipping example files">
+          <button type="button" role="tab" id="read-rule" aria-controls="read-rule-panel" aria-selected="true">Luau rule</button>
+          <button type="button" role="tab" id="read-test" aria-controls="read-test-panel" aria-selected="false" tabindex="-1">Tests</button>
+          <button type="button" role="tab" id="read-rust" aria-controls="read-rust-panel" aria-selected="false" tabindex="-1">Rust caller</button>
+          <button type="button" role="tab" id="read-go" aria-controls="read-go-panel" aria-selected="false" tabindex="-1">Go caller</button>
+        </div>
+        <div class="story-panel" role="tabpanel" id="read-rule-panel" aria-labelledby="read-rule" tabindex="0">
+          <div class="story-file"><code>rules/free_shipping.luau</code><button type="button" data-copy="read-rule-panel"><span data-copy-label>Copy</span></button></div>
+          {{rule}}
+          <p>Thresholds are in cents. A negative total raises a validation error on <code>order_total_cents</code>. <a href="/docs/rules/">Writing rules</a></p>
+        </div>
+        <div class="story-panel" role="tabpanel" id="read-test-panel" aria-labelledby="read-test" tabindex="0" hidden>
+          <div class="story-file"><code>rules/free_shipping.test.luau</code><button type="button" data-copy="read-test-panel"><span data-copy-label>Copy</span></button></div>
+          {{test}}
+          <p>The tests cover the US and Canadian thresholds, plus a negative total. Bree runs them during build checks and again when the application loads the rules. <a href="/docs/testing/">Writing tests</a></p>
+        </div>
+        <div class="story-panel" role="tabpanel" id="read-rust-panel" aria-labelledby="read-rust" tabindex="0" hidden>
+          <div class="story-file"><code>src/main.rs</code><button type="button" data-copy="read-rust-panel"><span data-copy-label>Copy</span></button></div>
+          {{rust}}
+          <p><code>bree::rules!</code> generates the input struct and country enum during <code>cargo build</code>. <a href="/docs/rust/">Rust integration</a></p>
+        </div>
+        <div class="story-panel" role="tabpanel" id="read-go-panel" aria-labelledby="read-go" tabindex="0" hidden>
+          <div class="story-file"><code>main.go</code><button type="button" data-copy="read-go-panel"><span data-copy-label>Copy</span></button></div>
+          {{go}}
+          <p><code>go generate</code> checks the rule and writes the Go types. Regenerate after a field change, then compile to find affected callers. <a href="/docs/go/getting-started/">Go integration</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="runtime" class="story-shell story-section story-split story-runtime" aria-labelledby="runtime-heading">
+      <div class="story-intro">
+        <h2 id="runtime-heading">Inside your process.</h2>
+        <p>Rust embeds Bree as a crate. Go links the same engine through cgo. Each call checks the input, evaluates the rule in a fresh sandbox, then returns a typed result and the digest of the exact source behind it.</p>
+        <img class="runtime-print" src="/images/halftone.webp" alt="" loading="lazy" decoding="async" width="832" height="520">
+      </div>
+      <div class="runtime-evidence">
+        <details class="story-disclosure decision-disclosure" open>
+          <summary>Inspect a decision from <code>bree run</code></summary>
+          <div class="story-transcript">{{run}}</div>
+        </details>
+        <p class="runtime-limits">The sandbox limits steps, memory and time. Rules have no access to files, the network, the clock or randomness. <a href="/docs/runtime/">Runtime reference</a> · <a href="/docs/runtime/#cost">Benchmarks</a></p>
+      </div>
+    </section>
+
+    <section id="integrations" class="story-shell story-section story-split" aria-labelledby="guides-heading">
+      <div class="story-intro"><h2 id="guides-heading">Pick your stack.</h2></div>
+      <ul class="integration-index">
+        <li><a href="/docs/rust/"><strong>Rust</strong><span>Embed rules with a crate and a macro.</span></a></li>
+        <li><a href="/docs/go/getting-started/"><strong>Go</strong><span>Generate Go types and link the engine on Linux.</span></a></li>
+        <li><a href="/docs/laravel-rust/"><strong>Laravel Rust</strong><span>Resolve Bree through the service container.</span></a></li>
+        <li><a href="/docs/go/laravel-go/"><strong>Laravel Go</strong><span>Return rule rejections as field validation errors.</span></a></li>
+        <li><a href="/docs/http-api/"><strong>HTTP API</strong><span>Call the same rules from another language with <code>bree serve</code>.</span></a></li>
       </ul>
-      <p><a href="/docs/runtime/">The runtime</a></p>
-    </div>
-    <div class="pane terminal">
-      <p class="pane-title">bree run</p>
-      {{run}}
-    </div>
-  </section>
+    </section>
 
-  <section class="paths">
-    <h2>Pick your stack</h2>
-    <dl>
-      <div><dt><a href="/docs/rust/">Rust</a></dt><dd>A crate and a macro. Rules are compiled in and checked by <code>cargo build</code>.</dd></div>
-      <div><dt><a href="/docs/laravel-rust/">Laravel Rust</a></dt><dd>A service provider, a <code>Bree</code> singleton, and an example application.</dd></div>
-      <div><dt><a href="/docs/go/getting-started/">Go</a></dt><dd><code>go generate</code> checks the rules and writes Go types. Linux only for now.</dd></div>
-      <div><dt><a href="/docs/go/laravel-go/">Laravel Go</a></dt><dd>A package that turns <code>invalid()</code> into field validation errors.</dd></div>
-      <div><dt><a href="/docs/http-api/">Anything else</a></dt><dd><code>bree serve</code> puts the same engine behind HTTP.</dd></div>
-    </dl>
-  </section>
-
-  <section class="start">
-    <h2>Try it in a terminal</h2>
-    <p>Requires Rust 1.99 or newer and a C++ compiler. The first install builds Luau from source, which takes a few minutes.</p>
-    {{tryit}}
-    <div class="start-columns">
-      <div>
-        <h3>Add it to a Rust crate</h3>
-        {{rustinstall}}
-        <p><a href="/docs/getting-started/#call-it-from-rust">Call a rule from Rust</a></p>
+    <section id="install" class="story-shell story-section story-split" aria-labelledby="install-heading">
+      <div class="story-intro">
+        <h2 id="install-heading">Install Bree.</h2>
+        <p>You’ll need Rust 1.99 or newer and a C++ compiler. The first install builds Luau from source and can take a few minutes.</p>
+        <a class="story-link" href="/docs/getting-started/">Getting started</a>
       </div>
-      <div>
-        <h3>Add it to a Go module</h3>
-        {{goinstall}}
-        <p><a href="/docs/go/getting-started/">Getting started with Go</a></p>
+      <div class="install-steps">
+        <div class="story-code" id="manual-cli">
+          <div class="story-file"><span>Terminal</span><button type="button" data-copy="manual-cli"><span data-copy-label>Copy</span></button></div>
+          {{tryit}}
+        </div>
+        <details class="story-disclosure">
+          <summary>Add the Rust dependency</summary>
+          <div class="story-code" id="manual-rust-deps">
+            <div class="story-file"><code>Cargo.toml</code><button type="button" data-copy="manual-rust-deps"><span data-copy-label>Copy</span></button></div>
+            {{rustinstall}}
+          </div>
+          <p><a href="/docs/getting-started/#call-it-from-rust">Call a rule from Rust</a></p>
+        </details>
+        <details class="story-disclosure">
+          <summary>Set up a Go module</summary>
+          <p>On Linux, install Go 1.24+ with cgo, a C compiler and <code>objcopy</code>. Add the <a href="/docs/go/getting-started/">generator directive</a> to the rules package before running <code>go generate</code>.</p>
+          <div class="story-code" id="manual-go-deps">
+            <div class="story-file"><span>Terminal</span><button type="button" data-copy="manual-go-deps"><span data-copy-label>Copy</span></button></div>
+            {{goinstall}}
+          </div>
+        </details>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </main>

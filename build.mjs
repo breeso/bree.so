@@ -66,8 +66,10 @@ for (const repo of Object.keys(repos)) {
 // ---------------------------------------------------------------- code
 
 const theme = JSON.parse(readFileSync(join(root, "src/theme.json"), "utf8"));
+// The docs use the dark theme in theme.json; the landing page uses github-light.
+const LIGHT = "github-light";
 const highlighter = await createHighlighter({
-  themes: [theme],
+  themes: [theme, LIGHT],
   langs: ["luau", "rust", "go", "toml", "bash", "shellsession", "json", "text", "c"],
 });
 const LANGS = { lua: "luau", luau: "luau", rust: "rust", rs: "rust", go: "go", toml: "toml", bash: "bash", sh: "bash", shell: "bash", console: "shellsession", json: "json", c: "c" };
@@ -76,9 +78,9 @@ function escape(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function highlight(code, lang) {
+function highlight(code, lang, themeName = theme.name) {
   const language = LANGS[(lang || "").toLowerCase()] || "text";
-  const html = highlighter.codeToHtml(code.replace(/\n$/, ""), { lang: language, theme: theme.name });
+  const html = highlighter.codeToHtml(code.replace(/\r\n/g, "\n").replace(/\n$/, ""), { lang: language, theme: themeName });
   return html.replace("<pre ", `<pre data-lang="${escape(lang || "text")}" `);
 }
 
@@ -148,6 +150,16 @@ function fill(template, values) {
   });
 }
 
+const headerTemplate = readFileSync(join(root, "src/header.html"), "utf8").replace(/^<!--.*-->\n/, "");
+
+// The header links to the landing page's sections; off the home page they need the path.
+const header = (home) => fill(headerTemplate, { home: home ? "" : "/", brandHref: home ? "#signal-hero" : "/" });
+
+// Every page but the landing page: the header sits above the content as a white bar.
+function inner(values) {
+  return fill(layout, { header: header(false), brandHref: "/", themeColor: "#ffffff", preloadFont: "/fonts/bricolage.woff2", ...values });
+}
+
 function sidebar(current) {
   return groups.map((g) => {
     const items = pages.filter((p) => p.group === g.title).map((p) =>
@@ -185,7 +197,7 @@ pages.forEach((page, i) => {
   });
   const description = page.markdown.split("\n\n").find((p) => p && !p.startsWith("#") && !p.startsWith("```") && !p.startsWith("|") && !p.startsWith("<"))
     ?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ").slice(0, 200) ?? "";
-  writePage(page.url, fill(layout, {
+  writePage(page.url, inner({
     title: `${page.title} · Bree`,
     description: escape(description),
     url: SITE + page.url,
@@ -195,7 +207,7 @@ pages.forEach((page, i) => {
 });
 
 // /docs/: every page, by group.
-writePage("/docs/", fill(layout, {
+writePage("/docs/", inner({
   title: "Documentation · Bree",
   description: "Bree's documentation: writing rules in Luau, testing them, and calling them from Rust, Go, Laravel Rust and Laravel Go.",
   url: `${SITE}/docs/`,
@@ -216,31 +228,58 @@ const constant = (name) => {
 };
 const rule = constant("EXAMPLE_RULE");
 const test = constant("EXAMPLE_TEST");
-if (!rule.includes(">= THRESHOLD_CENTS")) throw new Error("the example rule no longer compares with >=; update the landing page");
-// Shiki merges same-coloured tokens, so ">=" can arrive as " >=" inside a span.
-const ruleHtml = highlight(rule, "lua").replace(/(<span[^>]*>)(\s*)(?:&gt;|>)=<\/span>/, (m, open, space) =>
-  `${open}${space}<mark class="flip" data-ok="&gt;=" data-broken="&gt;">&gt;=</mark></span>`);
-if (!ruleHtml.includes('class="flip"')) throw new Error("could not find >= in the highlighted rule");
+// The diff demo and the receipt are written for this rule: free shipping from 5000 cents in
+// the US, decided with >=. Fail the build if `bree init` writes something else.
+const ruleLines = rule.replace(/\n$/, "").split("\n");
+const thresholdIndex = ruleLines.findIndex((l) => l.startsWith("local THRESHOLD_CENTS"));
+const returnIndex = ruleLines.findIndex((l) => l.includes(" >= THRESHOLD_CENTS"));
+if (thresholdIndex < 0 || returnIndex < 0 || !ruleLines[thresholdIndex].includes("US = 5000")) {
+  throw new Error("the example rule changed: update the $50 test on the landing page");
+}
+const [returnBefore, returnAfter] = ruleLines[returnIndex].trim().split(">=");
+
+// The first test checks the $50 threshold; changing >= to > fails it and only it.
+const testLines = test.split("\n");
+const testCount = testLines.filter((l) => /^test\(/.test(l)).length;
+const failLine = testLines.findIndex((l) => l.includes("order_total_cents = 5000")) + 1;
+const failName = test.match(/^test\("([^"]+)"/m)?.[1];
+if (!failLine || !failName?.includes("$50") || testCount < 2) {
+  throw new Error("the example tests changed: update the $50 test on the landing page");
+}
 
 const landing = fill(readFileSync(join(root, "src/index.html"), "utf8"), {
-  rule: ruleHtml,
-  test: highlight(test, "lua"),
-  rust: highlight(readFileSync(join(root, "src/snippets/main.rs"), "utf8"), "rust"),
-  go: highlight(readFileSync(join(root, "src/snippets/main.go"), "utf8"), "go"),
-  run: highlight(readFileSync(join(root, "src/snippets/run.console"), "utf8"), "console"),
-  tryit: highlight(readFileSync(join(root, "src/snippets/try.sh"), "utf8"), "bash"),
-  goinstall: highlight(readFileSync(join(root, "src/snippets/go.sh"), "utf8"), "bash"),
-  rustinstall: highlight(readFileSync(join(root, "src/snippets/Cargo.toml"), "utf8"), "toml"),
+  header: header(true),
+  rule: highlight(rule, "lua", LIGHT),
+  test: highlight(test, "lua", LIGHT),
+  rust: highlight(readFileSync(join(root, "src/snippets/main.rs"), "utf8"), "rust", LIGHT),
+  go: highlight(readFileSync(join(root, "src/snippets/main.go"), "utf8"), "go", LIGHT),
+  run: highlight(readFileSync(join(root, "src/snippets/run.console"), "utf8"), "console", LIGHT),
+  tryit: highlight(readFileSync(join(root, "src/snippets/try.sh"), "utf8"), "bash", LIGHT),
+  goinstall: highlight(readFileSync(join(root, "src/snippets/go.sh"), "utf8"), "bash", LIGHT),
+  rustinstall: highlight(readFileSync(join(root, "src/snippets/Cargo.toml"), "utf8"), "toml", LIGHT),
+  thresholdNo: String(thresholdIndex + 1),
+  thresholdLine: escape(ruleLines[thresholdIndex]),
+  returnNo: String(returnIndex + 1),
+  returnBefore: escape(returnBefore),
+  returnAfter: escape(returnAfter),
+  testCount: String(testCount),
+  passedWhenBroken: String(testCount - 1),
+  failLine: String(failLine),
+  failName: escape(failName),
 });
 writeFileSync(join(dist, "index.html"), fill(layout, {
-  title: "Bree: business rules that fail the build when they are wrong",
-  description: "Write business rules in Luau, with their types and tests beside them. Bree type checks the rules and runs the tests while your Rust or Go application compiles, then evaluates them in your process.",
+  title: "Bree · Business rules for Rust and Go",
+  description: "Write business rules in Luau, with their types and tests beside them. Catch failing tests during cargo build or go generate, then evaluate rules inside your application.",
   url: `${SITE}/`,
   bodyClass: "home",
+  header: "",
+  brandHref: "#signal-hero",
+  themeColor: "#060c21",
+  preloadFont: "/fonts/geist-pixel.woff2",
   body: landing,
 }));
 
-writeFileSync(join(dist, "404.html"), fill(layout, {
+writeFileSync(join(dist, "404.html"), inner({
   title: "Not found · Bree",
   description: "",
   url: `${SITE}/404.html`,
@@ -252,11 +291,17 @@ writeFileSync(join(dist, "404.html"), fill(layout, {
 cpSync(join(root, "src/style.css"), join(dist, "style.css"));
 cpSync(join(root, "src/site.js"), join(dist, "site.js"));
 cpSync(join(root, "src/favicon.svg"), join(dist, "favicon.svg"));
+cpSync(join(root, "src/images"), join(dist, "images"), { recursive: true });
 mkdirSync(join(dist, "fonts"), { recursive: true });
 cpSync(join(root, "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2"), join(dist, "fonts/bricolage.woff2"));
 for (const w of [400, 700]) {
   cpSync(join(root, `node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-${w}-normal.woff2`), join(dist, `fonts/jetbrains-mono-${w}.woff2`));
 }
+// Geist Pixel Square, from the geist 1.9.2 npm package. It is committed because that package
+// needs Next.js, and the Fontsource Geist Pixel is a different style. Its licence (the SIL Open
+// Font License) travels with it.
+cpSync(join(root, "src/fonts/geist-pixel-square.woff2"), join(dist, "fonts/geist-pixel.woff2"));
+cpSync(join(root, "src/fonts/geist-pixel-OFL.txt"), join(dist, "fonts/geist-pixel-OFL.txt"));
 writeFileSync(join(dist, "CNAME"), "bree.so\n");
 writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
