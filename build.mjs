@@ -39,7 +39,7 @@ const repos = {
 const groups = [
   { title: "Start", pages: [["bree", "getting-started"], ["bree", "editors"], ["bree", "cli"]] },
   { title: "Writing rules", pages: [["bree", "rules"], ["bree", "testing"], ["bree", "guarantees"]] },
-  { title: "Running rules", pages: [["bree", "runtime"], ["bree", "reloading"]] },
+  { title: "Running rules", pages: [["bree", "runtime"], ["bree", "reloading"], ["bree", "shipping-rule-changes"]] },
   { title: "From Rust", pages: [["bree", "rust"], ["bree", "laravel-rust"]] },
   { title: "From Go", pages: [["go", "getting-started"], ["go", "laravel-go"], ["go", "reference"]] },
   { title: "From other languages", pages: [["bree", "http-api"]] },

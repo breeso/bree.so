@@ -1,2 +1,2 @@
 [dependencies]
-bree = { git = "https://github.com/breeso/bree" }
+bree-rules = "0.1"
